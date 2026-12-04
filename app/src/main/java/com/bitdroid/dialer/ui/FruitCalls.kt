@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
@@ -82,33 +83,25 @@ fun FruitCallsScreen(vm: DialerViewModel) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
             item(key = "head") {
-                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // All / Missed toggle.
-                        Row(Modifier.height(40.dp).glass(CircleShape).padding(4.dp)) {
-                            listOf(false to "All", true to "Missed").forEach { (m, label) ->
-                                val on = onlyMissed == m
-                                Box(
-                                    Modifier.fillMaxHeight().clip(CircleShape).background(if (on) Bit.Accent else Color.Transparent)
-                                        .squish { onlyMissed = m }.padding(horizontal = 14.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) { Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) Bit.OnAccent else Color(0xFFE8E0FF)) }
-                            }
+                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 22.dp, end = 16.dp, top = 24.dp)) {
+                    Text("Calls", fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, letterSpacing = (-1.5).sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        if (missed > 0) (if (missed == 1) "1 missed call" else "$missed missed calls") else "No missed calls",
+                        color = if (missed > 0) Bit.MissedPink else Bit.TextDim, fontSize = 14.5.sp, fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Row(Modifier.height(42.dp).clip(CircleShape).background(Bit.Surface).padding(4.dp)) {
+                        listOf(false to "All", true to "Missed").forEach { (m, label) ->
+                            val on = onlyMissed == m
+                            Box(
+                                Modifier.fillMaxHeight().clip(CircleShape).background(if (on) Bit.Accent else Color.Transparent)
+                                    .squish { onlyMissed = m }.padding(horizontal = 18.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) Bit.OnAccent else Color(0xFFE8E0FF)) }
                         }
                     }
-                    Row(Modifier.padding(start = 20.dp, top = 12.dp, end = 20.dp), verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            androidx.compose.ui.text.buildAnnotatedString {
-                                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Light)); append("Ca"); pop()
-                                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold)); append("lls"); pop()
-                            },
-                            fontFamily = Body, fontSize = 38.sp, letterSpacing = (-1.2).sp,
-                        )
-                        if (missed > 0) {
-                            Spacer(Modifier.width(10.dp))
-                            Text("$missed MISSED", style = mono(12f, color = Bit.MissedPink, spacing = 0.5f), modifier = Modifier.padding(bottom = 7.dp))
-                        }
-                    }
+                    Spacer(Modifier.height(14.dp))
                 }
             }
             item(key = "fsi") { FullScreenCallsWarning() }
@@ -141,22 +134,11 @@ fun FruitCallsScreen(vm: DialerViewModel) {
                     }
                 } else {
                     itemsIndexed(shown, key = { _, e -> e.id }) { i, e ->
-                        fun miss(x: CallEntry) = x.kind == CallKind.MISSED || x.kind == CallKind.REJECTED
-                        if (miss(e)) {
-                            Box(Modifier.padding(start = 14.dp, end = 14.dp, top = if (i > 0 && !miss(shown[i - 1])) 10.dp else 0.dp, bottom = 10.dp).clip(CircleShape).background(Bit.Pink)) {
-                                FruitRecent(e, vm)
-                            }
-                            return@itemsIndexed
-                        }
-                        val first = i == 0 || miss(shown[i - 1])
-                        val last = i == shown.lastIndex || miss(shown[i + 1])
-                        val shape = androidx.compose.foundation.shape.RoundedCornerShape(
-                            topStart = if (first) 30.dp else 0.dp, topEnd = if (first) 30.dp else 0.dp,
-                            bottomStart = if (last) 30.dp else 0.dp, bottomEnd = if (last) 30.dp else 0.dp,
-                        )
-                        Box(Modifier.padding(horizontal = 14.dp).clip(shape).background(Bit.Tile).padding(top = if (first) 4.dp else 0.dp, bottom = if (last) 4.dp else 0.dp)) {
-                            FruitRecent(e, vm)
-                        }
+                        val miss = e.kind == CallKind.MISSED || e.kind == CallKind.REJECTED
+                        Box(
+                            Modifier.padding(horizontal = 16.dp).padding(bottom = 11.dp)
+                                .clip(RoundedCornerShape(28.dp)).background(if (miss) Bit.Pink else Bit.Surface),
+                        ) { FruitRecent(e, vm) }
                     }
                 }
             }

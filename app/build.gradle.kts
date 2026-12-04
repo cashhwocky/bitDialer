@@ -18,7 +18,7 @@ android {
         applicationId = "com.bitdroid.dialer"
         minSdk = 31
         targetSdk = 35
-        versionCode = 34
+        versionCode = 35
         versionName = "0.4.0"
     }
 
