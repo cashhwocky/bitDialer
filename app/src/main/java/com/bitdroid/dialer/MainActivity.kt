@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
                         val haze = remember { dev.chrisbanes.haze.HazeState() }
                         AnimatedContent(
                             targetState = target to depth,
-                            modifier = Modifier.then(if (Bit.clean) Modifier.hazeSource(haze) else Modifier).graphicsLayer {
+                            modifier = Modifier.then(if (Bit.fruit) Modifier.hazeSource(haze) else Modifier).graphicsLayer {
                                 val p = progress
                                 scaleX = 1f - 0.1f * p
                                 scaleY = 1f - 0.1f * p
@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                             com.bitdroid.dialer.ui.ReturnToCallBar()
                         }
                         // Fruit: floating glass tabs with a sliding lens, plus contact search.
-                        if (Bit.clean) {
+                        if (Bit.fruit) {
                             val tabs = listOf(Screen.CALLS, Screen.KEYPAD, Screen.SETTINGS)
                             val query by vm.query.collectAsStateWithLifecycle()
                             if (target != Screen.CALLS && vm.searchOpen) vm.searchOpen = false
@@ -168,10 +168,10 @@ class MainActivity : ComponentActivity() {
                                 val focus = remember { androidx.compose.ui.focus.FocusRequester() }
                                 androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
                                 androidx.compose.foundation.layout.Box {
-                                    if (query.isEmpty()) androidx.compose.material3.Text("Search contacts", color = androidx.compose.ui.graphics.Color(0xFFD0D0D8), fontSize = 17.sp)
+                                    if (query.isEmpty()) androidx.compose.material3.Text("Search contacts", color = Bit.TextDim, fontSize = 17.sp)
                                     androidx.compose.foundation.text.BasicTextField(
                                         query, vm::setQuery, singleLine = true,
-                                        textStyle = androidx.compose.ui.text.TextStyle(color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp),
+                                        textStyle = androidx.compose.ui.text.TextStyle(color = Bit.Text, fontSize = 17.sp),
                                         cursorBrush = androidx.compose.ui.graphics.SolidColor(Bit.Accent),
                                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
                                     )

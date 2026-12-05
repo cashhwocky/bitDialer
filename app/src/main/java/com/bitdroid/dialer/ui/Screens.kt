@@ -201,7 +201,7 @@ fun ReturnToCallBar() {
 
 @Composable
 fun CallsScreen(vm: DialerViewModel) {
-    if (Bit.clean) {
+    if (Bit.fruit) {
         FruitCallsScreen(vm)
         return
     }
@@ -232,8 +232,8 @@ fun CallsScreen(vm: DialerViewModel) {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Color.White))
-                                    Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Color.White))
+                                    Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
+                                    Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
                                 }
                             }
                             DropdownMenu(menu, { menu = false }, containerColor = Bit.SurfaceHigh) {
@@ -323,7 +323,7 @@ fun CallsScreen(vm: DialerViewModel) {
                         .border(2.5.dp, Bit.Accent.copy(alpha = 0.55f), CircleShape).padding(start = 7.dp, end = 6.dp)
                 } else {
                     Modifier.weight(1f).height(62.dp).clip(CircleShape).background(Bit.Black.copy(alpha = 0.5f))
-                        .border(2.5.dp, Color.White, CircleShape).padding(start = 20.dp, end = 6.dp)
+                        .border(2.5.dp, Bit.Text, CircleShape).padding(start = 20.dp, end = 6.dp)
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -333,7 +333,7 @@ fun CallsScreen(vm: DialerViewModel) {
                     }
                     Spacer(Modifier.width(14.dp))
                 } else {
-                    Icon(Icons.Rounded.Search, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Search, null, tint = Bit.Text, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(12.dp))
                 }
                 Box(Modifier.weight(1f)) {
@@ -343,13 +343,13 @@ fun CallsScreen(vm: DialerViewModel) {
                     }
                     BasicTextField(
                         value = query, onValueChange = vm::setQuery, singleLine = true,
-                        textStyle = TextStyle(fontFamily = Body, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                        textStyle = TextStyle(fontFamily = Body, color = Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold),
                         cursorBrush = SolidColor(Bit.Accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (query.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Rounded.Close, "Clear", tint = Color.White) }
+                if (query.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Rounded.Close, "Clear", tint = Bit.Text) }
             }
             Box(
                 Modifier.size(if (ex) 66.dp else 62.dp).clip(if (ex) Shapes.Squircle else CircleShape).background(if (ex) Bit.Light else Bit.Accent).clickable {
@@ -492,8 +492,8 @@ private fun HomeCallsHeader(vm: DialerViewModel, recents: Int, missed: Int, favo
             Box(Modifier.align(Alignment.TopEnd)) {
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable { menu = true }, contentAlignment = Alignment.Center) {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Color.White))
-                        Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Color.White))
+                        Box(Modifier.size(16.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
+                        Box(Modifier.size(10.dp, 2.5.dp).clip(CircleShape).background(Bit.Text))
                     }
                 }
                 DropdownMenu(menu, { menu = false }, containerColor = Bit.SurfaceHigh) {
@@ -601,7 +601,7 @@ private fun RecentRow(e: CallEntry, vm: DialerViewModel) {
                 Avatar(listOf(e.contact), 50.dp, shape = if (pink) Shapes.Gem else Shapes.Circle)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(title, color = if (pink) Bit.PinkText else Color.White, fontSize = 17.sp, fontWeight = if (pink) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, color = if (pink) Bit.PinkText else Bit.Text, fontSize = 17.sp, fontWeight = if (pink) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(kindIcon(e.kind), null, tint = if (pink) Bit.PinkText else Bit.TextDim, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
@@ -621,7 +621,7 @@ private fun RecentRow(e: CallEntry, vm: DialerViewModel) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, color = if (missed) Bit.Missed else Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(title, color = if (missed) Bit.Missed else Bit.Text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(8.dp))
                     Text(shortTime(context, e.date).uppercase(), style = mono(11f, FontWeight.Medium, spacing = 0.4f))
                 }
@@ -701,9 +701,9 @@ fun KeypadScreen(vm: DialerViewModel) {
         vm.typed.value = number + d
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (Bit.clean) 84.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (Bit.fruit) 84.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
+            IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text) }
             Spacer(Modifier.weight(1f))
             ToggleMark()
             Spacer(Modifier.width(10.dp))
@@ -721,7 +721,7 @@ fun KeypadScreen(vm: DialerViewModel) {
         Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
             if (match != null) {
                 Row(
-                    Modifier.clip(CircleShape).border(2.dp, Bit.GlassEdge, CircleShape).padding(start = 8.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.clip(CircleShape).border(2.dp, if (Bit.hyper) Bit.OutlineSoft else Bit.GlassEdge, CircleShape).padding(start = 8.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Avatar(listOf(match), 30.dp)
@@ -742,7 +742,9 @@ fun KeypadScreen(vm: DialerViewModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                     row.forEach { (d, letters) ->
                         Column(
-                            (if (Bit.clean) Modifier.size(84.dp).clip(Shapes.Squircle).background(Bit.Tile) else Modifier.size(84.dp).clip(CircleShape).background(Bit.Glass).border(1.5.dp, Bit.GlassEdge, CircleShape))
+            (if (Bit.clean) Modifier.size(84.dp).clip(Shapes.Squircle).background(Bit.Tile)
+                                else if (Bit.hyper) Modifier.size(84.dp).clip(CircleShape).background(Bit.Raised)
+                                else Modifier.size(84.dp).clip(CircleShape).background(Bit.Glass).border(1.5.dp, Bit.GlassEdge, CircleShape))
                                 .combinedClickable(
                                     onClick = { press(d) },
                                     onLongClick = when (d) {
@@ -765,7 +767,7 @@ fun KeypadScreen(vm: DialerViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(40.dp)) {
             Spacer(Modifier.size(56.dp))
             Box(
-                Modifier.size(if (Bit.clean) 92.dp else 86.dp).clip(if (Bit.clean) Shapes.Clover else CircleShape).background(Bit.Accent).clickable {
+                Modifier.size(if (Bit.fruit) 92.dp else 86.dp).clip(if (Bit.clean) Shapes.Clover else CircleShape).background(Bit.Accent).clickable {
                     view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                     if (number.isNotBlank()) {
                         call(context, number)
@@ -798,10 +800,10 @@ fun SettingsScreen(vm: DialerViewModel) {
     val vibrate by vm.vibrate.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().height(68.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White) }
+            IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text) }
             Text("Settings", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (Bit.clean) 130.dp else 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (Bit.fruit) 130.dp else 40.dp)) {
             item { SectionRule("LOOK") }
             item { ThemePicker() }
             item {
@@ -822,7 +824,7 @@ fun SettingsScreen(vm: DialerViewModel) {
                                     .clickable { vm.setListStyle(opt); view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
                                     .padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Color.White, spacing = 0.8f)) }
+                            ) { Text(label, style = mono(11.5f, color = if (on) Bit.OnAccent else Bit.Text, spacing = 0.8f)) }
                         }
                     }
                 }
@@ -930,7 +932,7 @@ fun SetupScreen(onSetDefault: () -> Unit, refused: Boolean) {
                 )
                 Spacer(Modifier.height(14.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).border(2.5.dp, Color.White, CircleShape).clickable {
+                    Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).border(2.5.dp, Bit.Text, CircleShape).clickable {
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -1074,7 +1076,7 @@ private fun CallDiagnostics() {
         ) {
             Text(
                 if (countdown > 0) "Lock your phone now… $countdown" else "Test incoming call",
-                color = if (countdown > 0) Color.White else Bit.OnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                color = if (countdown > 0) Bit.Text else Bit.OnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp,
             )
         }
         Text(
@@ -1096,7 +1098,7 @@ private fun CallDiagnostics() {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (events.isEmpty()) Text("Nothing yet. Make or get a call, then come back.", color = Bit.TextDim, fontSize = 13.sp)
-            events.take(25).forEach { Text(it, style = mono(10.5f, FontWeight.Medium, color = Color.White, spacing = 0f)) }
+            events.take(25).forEach { Text(it, style = mono(10.5f, FontWeight.Medium, color = Bit.Text, spacing = 0f)) }
         }
     }
 }

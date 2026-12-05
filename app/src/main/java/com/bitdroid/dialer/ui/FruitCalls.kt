@@ -151,10 +151,10 @@ fun FruitCallsScreen(vm: DialerViewModel) {
 private fun androidx.compose.foundation.layout.RowScope.FruitTab(icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
     Column(Modifier.weight(1f).squish(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(58.dp, 34.dp).clip(CircleShape).background(if (on) Color.White.copy(alpha = 0.14f) else Color.Transparent),
+            Modifier.size(58.dp, 34.dp).clip(CircleShape).background(if (on) (if (Bit.hyper) Bit.Raised else Color.White.copy(alpha = 0.14f)) else Color.Transparent),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, label, tint = if (on) Color.White else Color(0xFFA0A0AA), modifier = Modifier.size(21.dp)) }
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else Color(0xFFA0A0AA))
+        ) { Icon(icon, label, tint = if (on) Bit.Text else Color(0xFFA0A0AA), modifier = Modifier.size(21.dp)) }
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (on) Bit.Text else Color(0xFFA0A0AA))
     }
 }
 
@@ -233,7 +233,7 @@ private fun FruitRow(contact: Contact, title: String, sub: String, time: String?
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(Modifier.weight(1f).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, color = if (missed) Bit.MissedPink else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, color = if (missed) (if (Bit.hyper) Bit.Error else Bit.MissedPink) else Bit.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(sub, style = mono(11f, FontWeight.Medium, if (missed) Bit.MissedPink else Bit.TextDim, 0.3f), maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                 }
                 if (time != null) {

@@ -149,11 +149,11 @@ fun SearchPill(
             .height(54.dp)
             .clip(CircleShape)
             .background(Bit.Surface)
-            .border(2.5.dp, Color.White, CircleShape)
+            .border(2.5.dp, Bit.OutlineSoft, CircleShape)
             .padding(start = 18.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Search, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Icon(Icons.Rounded.Search, null, tint = Bit.TextDim, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
@@ -163,7 +163,7 @@ fun SearchPill(
                 value = query,
                 onValueChange = onQuery,
                 singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                textStyle = TextStyle(color = Bit.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium),
                 cursorBrush = SolidColor(Bit.Lilac),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier.fillMaxWidth(),
@@ -171,7 +171,7 @@ fun SearchPill(
         }
         if (query.isNotEmpty()) {
             IconButton(onClick = { onQuery("") }) {
-                Icon(Icons.Rounded.Close, "Clear", tint = Color.White)
+                Icon(Icons.Rounded.Close, "Clear", tint = Bit.TextDim)
             }
         } else {
             Spacer(Modifier.width(12.dp))
