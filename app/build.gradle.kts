@@ -18,8 +18,8 @@ android {
         applicationId = "com.bitdroid.dialer"
         minSdk = 31
         targetSdk = 35
-        versionCode = 36
-        versionName = "0.5.0"
+        versionCode = 37
+        versionName = "0.6.0"
     }
 
     signingConfigs {

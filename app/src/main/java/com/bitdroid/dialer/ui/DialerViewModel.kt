@@ -35,6 +35,7 @@ class DialerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Fruit: contact search is open in the floating tab bar. */
     var searchOpen by androidx.compose.runtime.mutableStateOf(false)
+    var nothingContacts by androidx.compose.runtime.mutableStateOf(false)
 
     private val _isDefault = MutableStateFlow(checkDefault())
     val isDefault: StateFlow<Boolean> = _isDefault

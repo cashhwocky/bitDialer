@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -77,6 +79,12 @@ fun FruitCallsScreen(vm: DialerViewModel) {
     val context = LocalContext.current
     val view = LocalView.current
     var onlyMissed by remember { mutableStateOf(false) }
+    val contactsTab = Bit.nothing && vm.nothingContacts
+    val allContacts by androidx.compose.runtime.produceState(emptyList<com.bitdroid.dialer.data.Contacts.PhoneEntry>(), contactsTab) {
+        if (contactsTab) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.bitdroid.dialer.data.Contacts.search(context, "", 2000)
+        }
+    }
     DisposableEffect(Unit) { onDispose { vm.markMissedSeen() } }
     val shown = if (onlyMissed) recents.filter { it.kind == CallKind.MISSED || it.kind == CallKind.REJECTED } else recents
 
@@ -84,11 +92,17 @@ fun FruitCallsScreen(vm: DialerViewModel) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
             item(key = "head") {
                 Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 22.dp, end = 16.dp, top = 24.dp)) {
-                    Text("Calls", fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, letterSpacing = (-1.5).sp)
+                    if (Bit.nothing) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            IconButton(onClick = { vm.push(Screen.SETTINGS) }) { Icon(Icons.Rounded.MoreVert, "Settings", tint = Bit.Text) }
+                        }
+                        NothingTitle(if (contactsTab) "Contacts" else "Phone")
+                    } else Text("Calls", fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, letterSpacing = (-1.5).sp)
+                    if (!contactsTab) {
                     Spacer(Modifier.height(5.dp))
                     Text(
                         if (missed > 0) (if (missed == 1) "1 missed call" else "$missed missed calls") else "No missed calls",
-                        color = if (missed > 0) Bit.MissedPink else Bit.TextDim, fontSize = 14.5.sp, fontWeight = FontWeight.Medium,
+                        color = if (missed > 0) (if (Bit.nothing) Bit.Error else Bit.MissedPink) else Bit.TextDim, fontSize = 14.5.sp, fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.height(16.dp))
                     Row(Modifier.height(42.dp).clip(CircleShape).background(Bit.Surface).padding(4.dp)) {
@@ -98,24 +112,45 @@ fun FruitCallsScreen(vm: DialerViewModel) {
                                 Modifier.fillMaxHeight().clip(CircleShape).background(if (on) Bit.Accent else Color.Transparent)
                                     .squish { onlyMissed = m }.padding(horizontal = 18.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) Bit.OnAccent else Color(0xFFE8E0FF)) }
+                            ) { Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) Bit.OnAccent else if (Bit.nothing) Bit.Text else Color(0xFFE8E0FF)) }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
+                    }
                 }
             }
             item(key = "fsi") { FullScreenCallsWarning() }
             if (query.isNotBlank()) {
                 items(results, key = { "r" + it.name + it.number }) { r ->
-                    FruitRow(Contact(r.number, r.name, r.photo, null), r.name, "${r.label.uppercase()} · ${Phone.format(context, r.number)}", null, false, onCall = { call(context, r.number) }, onLong = {})
+                    FruitRow(Contact(r.number, r.name, r.photo, null), r.name, "${if (Bit.nothing) r.label else r.label.uppercase()} · ${Phone.format(context, r.number)}", null, false, onCall = { call(context, r.number) }, onLong = {})
                 }
                 if (results.isEmpty() && query.any(Char::isDigit)) {
-                    item(key = "dial") { FruitRow(Contact(query, null, null, null), query, "CALL THIS NUMBER", null, false, onCall = { call(context, query) }, onLong = {}) }
+                    item(key = "dial") { FruitRow(Contact(query, null, null, null), query, if (Bit.nothing) "Call this number" else "CALL THIS NUMBER", null, false, onCall = { call(context, query) }, onLong = {}) }
+                }
+            } else if (contactsTab) {
+                items(allContacts, key = { it.name + it.number }) { r ->
+                    Box(Modifier.padding(horizontal = 14.dp).padding(bottom = 2.dp).clip(RoundedCornerShape(18.dp)).background(Bit.Surface)) {
+                        FruitRow(Contact(r.number, r.name, r.photo, null), r.name, r.label, null, false,
+                            onCall = { call(context, r.number) }, onLong = {
+                                val uri = android.provider.ContactsContract.Contacts.CONTENT_URI
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                            })
+                    }
                 }
             } else {
                 if (favorites.isNotEmpty() && !onlyMissed) {
                     item(key = "favs") {
-                        Row(
+                        if (Bit.nothing) Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Text("Favorites", color = Bit.TextDim, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp))
+                            favorites.take(6).chunked(3).forEach { group ->
+                                Row(Modifier.fillMaxWidth()) {
+                                    group.forEach { f -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                        FruitFavorite(f, CircleShape, onCall = { call(context, f.number) }, onUnpin = vm::unpin)
+                                    } }
+                                    repeat(3 - group.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        } else Row(
                             Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 12.dp)
                                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(32.dp)).background(Bit.Surface.copy(alpha = 0.85f))
                                 .padding(vertical = 14.dp, horizontal = 6.dp),
@@ -136,8 +171,11 @@ fun FruitCallsScreen(vm: DialerViewModel) {
                     itemsIndexed(shown, key = { _, e -> e.id }) { i, e ->
                         val miss = e.kind == CallKind.MISSED || e.kind == CallKind.REJECTED
                         Box(
-                            Modifier.padding(horizontal = 16.dp).padding(bottom = 11.dp)
-                                .clip(RoundedCornerShape(28.dp)).background(if (miss) Bit.Pink else Bit.Surface),
+                            Modifier.padding(horizontal = 16.dp).padding(bottom = if (Bit.nothing) 2.dp else 11.dp)
+                                .clip(if (Bit.nothing) RoundedCornerShape(
+                                    topStart = if (i == 0) 26.dp else 4.dp, topEnd = if (i == 0) 26.dp else 4.dp,
+                                    bottomStart = if (i == shown.lastIndex) 26.dp else 4.dp, bottomEnd = if (i == shown.lastIndex) 26.dp else 4.dp
+                                ) else RoundedCornerShape(28.dp)).background(if (miss) Bit.Pink else Bit.Surface),
                         ) { FruitRecent(e, vm) }
                     }
                 }
@@ -170,8 +208,8 @@ private fun FruitFavorite(f: com.bitdroid.dialer.data.Favorite, shape: androidx.
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
-            Avatar(listOf(f.contact), 70.dp, shape = shape)
-            if (f.missed > 0) Box(Modifier.align(Alignment.TopEnd).size(20.dp).clip(Shapes.Sunny).background(Color(0xFFF28FB5)))
+            Avatar(listOf(f.contact), if (Bit.nothing) 86.dp else 70.dp, shape = shape)
+            if (f.missed > 0) Box(Modifier.align(Alignment.TopEnd).size(20.dp).clip(Shapes.Sunny).background(if (Bit.nothing) Bit.Error else Color(0xFFF28FB5)))
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -205,7 +243,7 @@ private fun FruitRecent(e: CallEntry, vm: DialerViewModel) {
         if (!missed && e.durationSec > 0) append(" · ${duration(e.durationSec)}")
     }
     Box {
-        FruitRow(e.contact, title, sub, shortTime(context, e.date).uppercase(), missed, onCall = { call(context, e.number) }, onLong = { menu = true })
+        FruitRow(e.contact, title, sub, if (Bit.nothing) shortTime(context, e.date) else shortTime(context, e.date).uppercase(), missed, onCall = { call(context, e.number) }, onLong = { menu = true })
         DropdownMenu(menu, { menu = false }, containerColor = Bit.SurfaceHigh) {
             DropdownMenuItem(text = { Text("Send message") }, onClick = {
                 menu = false
@@ -233,7 +271,7 @@ private fun FruitRow(contact: Contact, title: String, sub: String, time: String?
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Row(Modifier.weight(1f).padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, color = if (missed) (if (Bit.hyper) Bit.Error else Bit.MissedPink) else Bit.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, color = if (missed) (if (Bit.hyper || Bit.nothing) Bit.Error else Bit.MissedPink) else Bit.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(sub, style = mono(11f, FontWeight.Medium, if (missed) Bit.MissedPink else Bit.TextDim, 0.3f), maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                 }
                 if (time != null) {

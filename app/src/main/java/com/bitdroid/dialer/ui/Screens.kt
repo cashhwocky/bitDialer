@@ -201,7 +201,7 @@ fun ReturnToCallBar() {
 
 @Composable
 fun CallsScreen(vm: DialerViewModel) {
-    if (Bit.fruit) {
+    if (Bit.fruit || Bit.nothing) {
         FruitCallsScreen(vm)
         return
     }
@@ -701,13 +701,13 @@ fun KeypadScreen(vm: DialerViewModel) {
         vm.typed.value = number + d
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (Bit.fruit) 84.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (Bit.fruit || Bit.nothing) 76.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Bit.Text) }
             Spacer(Modifier.weight(1f))
             ToggleMark()
             Spacer(Modifier.width(10.dp))
-            Text("KEYPAD", style = mono(12f, color = Bit.Accent, spacing = 1.6f))
+            if (Bit.nothing) NothingTitle("Keypad", Modifier.width(124.dp), 28.dp) else Text("KEYPAD", style = mono(12f, color = Bit.Accent, spacing = 1.6f))
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(48.dp))
         }
@@ -743,6 +743,7 @@ fun KeypadScreen(vm: DialerViewModel) {
                     row.forEach { (d, letters) ->
                         Column(
             (if (Bit.clean) Modifier.size(84.dp).clip(Shapes.Squircle).background(Bit.Tile)
+                                else if (Bit.nothing) Modifier.size(72.dp).clip(RoundedCornerShape(25.dp)).background(Bit.Raised)
                                 else if (Bit.hyper) Modifier.size(84.dp).clip(CircleShape).background(Bit.Raised)
                                 else Modifier.size(84.dp).clip(CircleShape).background(Bit.Glass).border(1.5.dp, Bit.GlassEdge, CircleShape))
                                 .combinedClickable(
@@ -756,8 +757,8 @@ fun KeypadScreen(vm: DialerViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text("$d", fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp)
-                            Text(letters, style = mono(10f, spacing = 1.4f))
+                            Text("$d", fontFamily = if (Bit.nothing) Body else Display, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp)
+                            Text(if (Bit.nothing) letters.lowercase() else letters, style = mono(10f, spacing = 1.4f))
                         }
                     }
                 }

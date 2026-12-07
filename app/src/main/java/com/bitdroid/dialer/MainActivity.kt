@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Person
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
@@ -84,8 +85,16 @@ class MainActivity : ComponentActivity() {
             BitTheme {
                 val isDefault by vm.isDefault.collectAsStateWithLifecycle()
                 val monet by vm.monet.collectAsStateWithLifecycle()
-                Box(Modifier.fillMaxSize().backdrop().monetGlow(monet && !Bit.expressive)) {
-                    if (!isDefault) {
+                val introPrefs = com.bitdroid.dialer.data.Prefs.get(this@MainActivity)
+                var intro by remember { mutableStateOf(intent?.action == Intent.ACTION_MAIN && !introPrefs.getBoolean("nothing_intro_seen_v1", false)) }
+                Box(Modifier.fillMaxSize().backdrop().monetGlow(monet && !Bit.expressive && !Bit.nothing)) {
+                    if (intro) {
+                        com.bitdroid.dialer.ui.NothingIntro(onFinish = { useStyle ->
+                            if (useStyle) com.bitdroid.dialer.ui.Themes.set(this@MainActivity, "nothing")
+                            introPrefs.edit().putBoolean("nothing_intro_seen_v1", true).apply()
+                            intro = false
+                        })
+                    } else if (!isDefault) {
                         SetupScreen(onSetDefault = ::requestRole, refused = roleRefused.value)
                     } else {
                         var progress by remember { mutableFloatStateOf(0f) }
@@ -135,7 +144,35 @@ class MainActivity : ComponentActivity() {
                             com.bitdroid.dialer.ui.ReturnToCallBar()
                         }
                         // Fruit: floating glass tabs with a sliding lens, plus contact search.
-                        if (Bit.fruit) {
+                        if (Bit.nothing && target != Screen.SETTINGS) {
+                            val query by vm.query.collectAsStateWithLifecycle()
+                            com.bitdroid.dialer.ui.NothingDock(
+                                selected = if (vm.nothingContacts) 1 else 0,
+                                labels = listOf("Recent", "Contacts"),
+                                icons = listOf(androidx.compose.material.icons.Icons.Rounded.History, androidx.compose.material.icons.Icons.Rounded.Person),
+                                actionIcon = androidx.compose.material.icons.Icons.Rounded.Dialpad,
+                                actionLabel = "Keypad",
+                                onAction = { vm.searchOpen = false; vm.setQuery(""); vm.push(Screen.KEYPAD) },
+                                onSelect = { i ->
+                                    vm.stack.clear(); vm.stack.add(Screen.CALLS)
+                                    vm.nothingContacts = i == 1
+                                    vm.searchOpen = false; vm.setQuery("")
+                                },
+                                searching = vm.searchOpen && target == Screen.CALLS,
+                                onSearch = {
+                                    if (vm.searchOpen) { vm.searchOpen = false; vm.setQuery("") }
+                                    else { vm.stack.clear(); vm.stack.add(Screen.CALLS); vm.searchOpen = true }
+                                },
+                                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+                            ) {
+                                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                                androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                                androidx.compose.foundation.text.BasicTextField(query, vm::setQuery, singleLine = true,
+                                    textStyle = androidx.compose.ui.text.TextStyle(color = Bit.Text, fontSize = 16.sp),
+                                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Bit.Text),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(focus))
+                            }
+                        } else if (Bit.fruit) {
                             val tabs = listOf(Screen.CALLS, Screen.KEYPAD, Screen.SETTINGS)
                             val query by vm.query.collectAsStateWithLifecycle()
                             if (target != Screen.CALLS && vm.searchOpen) vm.searchOpen = false
