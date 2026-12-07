@@ -84,16 +84,16 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/feature/nothing-redesign'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.0
+          tag_name: v0.6.1
           target_commitish: ${{ github.sha }}
-          name: bitDialer 0.6.0 - Nothing style preview
+          name: bitDialer 0.6.1 - Nothing style preview
           prerelease: true
           make_latest: false
           files: |
             out/*-release.apk
             out/update.json
           body: |
-            Optional Nothing-inspired UI, original onboarding, AMOLED black and a draggable dock.
+            Optional Nothing-inspired UI, original onboarding, AMOLED black, a draggable dock and redesigned incoming, outgoing and active call screens.
             Preview build: device testing pending. Existing stable release remains available.
 
       - name: Publish release
