@@ -151,7 +151,7 @@ val BubbleText = TextStyle(fontFamily = Body, fontSize = 16.sp, lineHeight = 21.
 
 /** Monospace tag text: TIMES, COUNTS, LABELS. */
 fun mono(size: Float, weight: FontWeight = FontWeight.Bold, color: Color = Bit.TextDim, spacing: Float = 0.8f) =
-    TextStyle(fontFamily = Mono, fontSize = size.sp, fontWeight = weight, color = color, letterSpacing = spacing.sp)
+    TextStyle(fontFamily = if (Bit.nothing) Body else Mono, fontSize = size.sp, fontWeight = weight, color = color, letterSpacing = if (Bit.nothing) 0.sp else spacing.sp)
 
 data class Palette(
     val bg: Color,

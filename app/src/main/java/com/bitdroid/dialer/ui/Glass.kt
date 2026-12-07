@@ -35,8 +35,8 @@ import dev.chrisbanes.haze.hazeEffect
 fun Modifier.glass(shape: Shape, tint: Color = Color.White, strength: Float = 1f): Modifier =
     this.clip(shape)
         // bitHome tonal tile: deep purple-gray, a hint of lavender at the edge.
-        .background(Color(0xFF2A2440).copy(alpha = 0.9f * strength))
-        .border(0.75.dp, Color(0xFFCBC2EB).copy(alpha = 0.16f), shape)
+        .background(if (Bit.nothing) Bit.Surface else Color(0xFF2A2440).copy(alpha = 0.9f * strength))
+        .border(0.75.dp, if (Bit.nothing) Bit.Outline else Color(0xFFCBC2EB).copy(alpha = 0.16f), shape)
 
 /** Real glass: blurs whatever [state]'s source draws behind it, with a dark tint so text stays readable. */
 fun Modifier.frosted(state: HazeState, shape: Shape): Modifier =

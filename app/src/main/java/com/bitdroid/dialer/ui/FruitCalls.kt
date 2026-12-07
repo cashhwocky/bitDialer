@@ -277,8 +277,8 @@ private fun FruitRow(contact: Contact, title: String, sub: String, time: String?
                 if (time != null) {
                     Text(time, style = mono(11f, FontWeight.Medium, Bit.TextDim, 0.3f), modifier = Modifier.padding(horizontal = 10.dp))
                 }
-                Box(Modifier.size(40.dp).squish(onClick = onCall).clip(Shapes.Clover).background(if (missed) Bit.PinkText else Bit.Accent), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Call, "Call", tint = Bit.OnAccent, modifier = Modifier.size(17.dp))
+                Box(Modifier.size(40.dp).squish(onClick = onCall).clip(Shapes.Clover).background(if (missed && Bit.nothing) Bit.SurfaceHigh else if (missed) Bit.PinkText else Bit.Accent), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Call, "Call", tint = if (missed && Bit.nothing) Bit.Error else Bit.OnAccent, modifier = Modifier.size(17.dp))
                 }
             }
         }

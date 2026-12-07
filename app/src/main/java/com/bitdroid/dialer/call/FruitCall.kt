@@ -69,6 +69,9 @@ import androidx.compose.ui.unit.sp
 import com.bitdroid.dialer.data.Contact
 import com.bitdroid.dialer.ui.Avatar
 import com.bitdroid.dialer.ui.Bit
+import com.bitdroid.dialer.ui.Body
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import com.bitdroid.dialer.ui.GlassCircle
 import com.bitdroid.dialer.ui.glass
 import com.bitdroid.dialer.ui.glassShine
@@ -85,7 +88,7 @@ private val Red = Brush.linearGradient(listOf(Color(0xFFFF6B81), Color(0xFFE0344
 
 @Composable
 private fun RingAvatar(contact: Contact, size: Int) {
-    Box(Modifier.size((size + 12).dp).clip(CircleShape).background(Bit.Gradient).padding(3.dp).clip(CircleShape).background(Color.Black).padding(3.dp)) {
+    Box(Modifier.size((size + 12).dp).clip(CircleShape).then(if (Bit.nothing) Modifier.background(Bit.SurfaceHigh).border(1.dp, Bit.Outline, CircleShape) else Modifier.background(Bit.Gradient)).padding(3.dp).clip(CircleShape).background(Color.Black).padding(3.dp)) {
         Avatar(listOf(contact), size.dp)
     }
 }
@@ -107,12 +110,20 @@ internal fun FruitIncoming(
     var silenced by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(56.dp))
-        Text(listOfNotNull("INCOMING", sim).joinToString(" · "), style = mono(12f, color = Bit.Info, spacing = 1.5f))
+        Text(listOfNotNull(if (Bit.nothing) "Incoming call" else "INCOMING", sim).joinToString(" · "), style = mono(12f, color = if (Bit.nothing) Bit.TextDim else Bit.Info, spacing = if (Bit.nothing) 0f else 1.5f))
         Spacer(Modifier.height(16.dp))
         Text(name, fontSize = if (name.length > 14) 30.sp else 40.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.8).sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp))
         Text(subtitle, color = Color(0xFFC8C8D0), fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(46.dp))
-        Box(Modifier.graphicsLayer { scaleX = glow; scaleY = glow }, contentAlignment = Alignment.Center) {
+        if (Bit.nothing) {
+            Column(Modifier.padding(horizontal = 24.dp).fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(Bit.Surface).padding(vertical = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                RingAvatar(contact, 132)
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    repeat(7) { Box(Modifier.size(5.dp).clip(CircleShape).background(if (it == 3) Bit.Error else Bit.TextDim.copy(alpha = .5f))) }
+                }
+            }
+        } else Box(Modifier.graphicsLayer { scaleX = glow; scaleY = glow }, contentAlignment = Alignment.Center) {
             Box(Modifier.size(190.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF6E64FF).copy(alpha = 0.55f), Color.Transparent))))
             RingAvatar(contact, 150)
         }
@@ -156,17 +167,17 @@ private fun AnswerSlider(onAnswer: () -> Unit, onDecline: () -> Unit) {
         val max = (with(density) { maxWidth.toPx() } - knob * 2 - pad * 2).coerceAtLeast(1f)
         val progress = (drag / max).coerceIn(0f, 1f)
         Text(
-            "SLIDE TO ANSWER ›", style = mono(12.5f, color = Color(0xFFC8C8D0), spacing = 1.5f),
+            if (Bit.nothing) "Slide to answer ›" else "SLIDE TO ANSWER ›", style = mono(12.5f, color = Color(0xFFC8C8D0), spacing = if (Bit.nothing) 0f else 1.5f),
             modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - progress },
         )
         Box(
-            Modifier.align(Alignment.CenterEnd).padding(end = 9.dp).size(66.dp).squish(onClick = onDecline).clip(CircleShape).background(Red).glassShine(0.35f),
+            Modifier.align(Alignment.CenterEnd).padding(end = 9.dp).size(66.dp).squish(onClick = onDecline).clip(CircleShape).then(if (Bit.nothing) Modifier.background(Bit.Error) else Modifier.background(Red)).glassShine(0.35f),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.CallEnd, "Decline", tint = Color.White, modifier = Modifier.size(28.dp)) }
         Box(
             Modifier.align(Alignment.CenterStart).padding(start = 9.dp)
                 .offset { IntOffset(drag.roundToInt(), 0) }
-                .size(66.dp).clip(CircleShape).background(Green).glassShine(0.4f)
+                .size(66.dp).clip(CircleShape).then(if (Bit.nothing) Modifier.background(Color(0xFFF1F1EE)).clickable { answer() } else Modifier.background(Green)).glassShine(0.4f)
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { d ->
@@ -183,7 +194,7 @@ private fun AnswerSlider(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     },
                 ),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Call, "Answer", tint = Color.White, modifier = Modifier.size(28.dp)) }
+        ) { Icon(Icons.Rounded.Call, "Answer", tint = if (Bit.nothing) Color.Black else Color.White, modifier = Modifier.size(28.dp)) }
     }
 }
 
@@ -198,27 +209,29 @@ internal fun FruitOngoing(s: BloomCallState, a: BloomCallActions) {
     val live = s.active && !s.muted && !s.holding
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)
+            .then(if (Bit.nothing) Modifier.clip(RoundedCornerShape(32.dp)).background(Bit.Surface).padding(18.dp) else Modifier),
+            verticalAlignment = Alignment.CenterVertically) {
             RingAvatar(s.contact, 58)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(s.name, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    listOfNotNull(s.timer ?: s.status.uppercase(), if (s.active && !s.holding) "HD" else null, if (s.holding) "ON HOLD" else null, s.sim).joinToString(" · "),
+                    listOfNotNull(s.timer ?: (if (Bit.nothing) s.status else s.status.uppercase()), if (s.active && !s.holding) "HD" else null, if (s.holding) (if (Bit.nothing) "On hold" else "ON HOLD") else null, s.sim).joinToString(" · "),
                     style = mono(13f, color = if (s.ended) Bit.Error else Bit.Info, spacing = 0.5f), modifier = Modifier.padding(top = 3.dp),
                 )
             }
             if (!s.ended) GlassCircle(44.dp, onClick = a.onMessage) { Icon(Icons.AutoMirrored.Rounded.Message, "Message", tint = Color.White, modifier = Modifier.size(19.dp)) }
         }
         s.other?.let {
-            Text(it.uppercase(), style = mono(11f, color = Bit.TextDim, spacing = 0.5f), modifier = Modifier.padding(start = 24.dp, top = 10.dp))
+            Text(if (Bit.nothing) it else it.uppercase(), style = mono(11f, color = Bit.TextDim, spacing = 0.5f), modifier = Modifier.padding(start = 24.dp, top = 10.dp))
         }
         if (!keypad) VoiceBars(live, Modifier.padding(start = 20.dp, end = 20.dp, top = 26.dp).fillMaxWidth().height(44.dp))
 
         when {
             s.simChoices.isNotEmpty() -> {
                 Spacer(Modifier.height(30.dp))
-                Text("CHOOSE A SIM", style = mono(11.5f, color = Bit.Info, spacing = 1f), modifier = Modifier.padding(start = 24.dp, bottom = 10.dp))
+                Text(if (Bit.nothing) "Choose a SIM" else "CHOOSE A SIM", style = mono(11.5f, color = Bit.Info, spacing = 1f), modifier = Modifier.padding(start = 24.dp, bottom = 10.dp))
                 s.simChoices.forEach { (label, pick) ->
                     Row(
                         Modifier.padding(horizontal = 20.dp, vertical = 5.dp).fillMaxWidth().height(64.dp).squish { pick() }.glass(CircleShape).padding(horizontal = 18.dp),
@@ -249,7 +262,7 @@ internal fun FruitOngoing(s: BloomCallState, a: BloomCallActions) {
                 Box(
                     Modifier.align(Alignment.CenterHorizontally).height(44.dp).squish { keypad = false }.glass(CircleShape).padding(horizontal = 22.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("HIDE KEYPAD", style = mono(12f, color = Color.White, spacing = 1f)) }
+                ) { Text(if (Bit.nothing) "Hide keypad" else "HIDE KEYPAD", style = mono(12f, color = Color.White, spacing = 1f)) }
             }
             else -> {
                 Spacer(Modifier.weight(1f))
@@ -311,11 +324,11 @@ private fun ControlButton(c: Control, onClick: () -> Unit) {
         val shape = RoundedCornerShape(28.dp)
         Box(
             Modifier.size(80.dp).squish(onClick = onClick)
-                .then(if (c.on) Modifier.clip(shape).background(Bit.Gradient).glassShine(0.4f) else Modifier.glass(shape)),
+                .then(if (Bit.nothing) Modifier.clip(shape).background(if (c.on) Bit.Accent else Bit.Surface) else if (c.on) Modifier.clip(shape).background(Bit.Gradient).glassShine(0.4f) else Modifier.glass(shape)),
             contentAlignment = Alignment.Center,
-        ) { Icon(c.icon, c.label, tint = Color.White, modifier = Modifier.size(27.dp)) }
+        ) { Icon(c.icon, c.label, tint = if (Bit.nothing && c.on) Bit.OnAccent else Color.White, modifier = Modifier.size(27.dp)) }
         Spacer(Modifier.height(8.dp))
-        Text(c.label.uppercase(), style = mono(10.5f, color = if (c.on) Bit.Info else Color(0xFFB8B8C2), spacing = 1f))
+        Text(if (Bit.nothing) c.label else c.label.uppercase(), style = mono(10.5f, color = if (Bit.nothing) Bit.TextDim else if (c.on) Bit.Info else Color(0xFFB8B8C2), spacing = if (Bit.nothing) 0f else 1f))
     }
 }
 
@@ -328,7 +341,7 @@ private fun VoiceBars(live: Boolean, modifier: Modifier) {
         repeat(24) { i ->
             val h = if (live) 0.2f + 0.8f * (0.5f + 0.5f * sin(phase * 2 + i * 0.7f) * sin(phase + i * 0.31f)).coerceIn(0f, 1f) else 0.12f
             Box(
-                Modifier.weight(1f).fillMaxHeight(h).clip(RoundedCornerShape(3.dp)).background(Bit.Gradient)
+                Modifier.weight(1f).fillMaxHeight(h).clip(RoundedCornerShape(3.dp)).then(if (Bit.nothing) Modifier.background(Bit.TextDim) else Modifier.background(Bit.Gradient))
                     .graphicsLayer { alpha = 0.35f + h * 0.6f },
             )
         }

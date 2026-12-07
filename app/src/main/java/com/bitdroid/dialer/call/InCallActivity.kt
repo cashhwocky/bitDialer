@@ -141,7 +141,7 @@ class InCallActivity : ComponentActivity() {
                 val earpiece = audio == null || audio!!.route == CallAudioState.ROUTE_EARPIECE
                 LaunchedEffect(primary?.active, earpiece) { setProximity(primary?.active == true && earpiece) }
                 Box(Modifier.fillMaxSize().backdrop()) {
-                    MovingGradient(useMonet = Prefs.monetBackground(this@InCallActivity), intense = primary?.ringing == true)
+                    if (!Bit.nothing) MovingGradient(useMonet = Prefs.monetBackground(this@InCallActivity), intense = primary?.ringing == true)
                     if (testMode && primary == null) {
                         TestCall()
                     } else if (primary != null) {
@@ -236,7 +236,7 @@ class InCallActivity : ComponentActivity() {
                 now = answeredAt
                 startVoice()
             }
-            if (false) {
+            if (Bit.nothing) {
                 FruitIncoming(
                     contact = contact, name = "Test call", sim = "TEST", subtitle = "Answer to try the call screen",
                     onAnswer = answer, onDecline = { end() }, onMessage = { end() },
@@ -252,7 +252,7 @@ class InCallActivity : ComponentActivity() {
                 Incoming(contact = contact, number = "", name = "Test call", sim = "TEST", onAnswer = answer, onDecline = { end() })
             }
         } else {
-            val ongoing: @Composable (BloomCallState, BloomCallActions) -> Unit = { st, ac -> BloomOngoing(st, ac) }
+            val ongoing: @Composable (BloomCallState, BloomCallActions) -> Unit = { st, ac -> if (Bit.nothing) FruitOngoing(st, ac) else BloomOngoing(st, ac) }
             ongoing(
                 BloomCallState(
                     name = "Test call", number = "bitDialer robot", contact = contact, sim = "TEST",
@@ -366,7 +366,7 @@ private fun CallScreen(c: UiCall, all: List<UiCall>, audio: CallAudioState?) {
         phoneAccounts(context).let { list -> if (list.size > 1) "SIM ${list.indexOf(h) + 1}" else null }
     }
     if (c.ringing) {
-        if (false) {
+        if (Bit.nothing) {
             FruitIncoming(
                 contact = c.contact, name = name, sim = sim,
                 subtitle = if (c.contact.name != null) Phone.format(context, c.number) else "Unknown caller",
@@ -401,7 +401,7 @@ private fun CallScreen(c: UiCall, all: List<UiCall>, audio: CallAudioState?) {
                 onDecline = { CallManager.decline(c) },
             )
         }
-    } else if (Bit.expressive || Bit.clean) {
+    } else if (Bit.expressive || Bit.clean || Bit.nothing) {
         BloomOngoingFor(c, all, name, sim, audio)
     } else {
         Ongoing(c, all, name, sim, audio)
@@ -471,7 +471,7 @@ private fun BloomOngoingFor(c: UiCall, all: List<UiCall>, name: String, sim: Str
         onDigit = { CallManager.dtmf(c, it) },
         onHangup = { CallManager.hangup(c) },
     )
-    BloomOngoing(state, actions)
+    if (Bit.nothing) FruitOngoing(state, actions) else BloomOngoing(state, actions)
 }
 
 /** "4:12", or "1:02:03" past an hour. */
