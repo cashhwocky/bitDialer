@@ -907,7 +907,7 @@ fun SetupScreen(onSetDefault: () -> Unit, refused: Boolean) {
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.Call, null, tint = Bit.OnAccent, modifier = Modifier.size(54.dp)) }
         Spacer(Modifier.height(32.dp))
-        Text("bitDialer", fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 36.sp)
+        Text("bitDialer", fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, color = Bit.Text)
         Spacer(Modifier.height(12.dp))
         Text(
             "Set bitDialer as your default phone app to make and answer calls and see your call history.",
@@ -924,7 +924,7 @@ fun SetupScreen(onSetDefault: () -> Unit, refused: Boolean) {
         if (refused) {
             Spacer(Modifier.height(22.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).border(2.dp, Bit.GlassEdge, RoundedCornerShape(24.dp)).padding(20.dp)) {
-                Text("DIDN'T WORK?", style = mono(11.5f, color = Bit.Accent, spacing = 1.4f))
+                Text("Didn't work?", fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Bit.Accent)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "If Android said the app was denied access, apps installed from an APK file need one extra step:\n\n1. Open App info below\n2. Tap ⋮ in the top corner → Allow restricted settings\n3. Come back and tap Set as default",
